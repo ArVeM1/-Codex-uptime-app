@@ -60,7 +60,7 @@ def test_monitor_update_and_delete(client) -> None:
     path = f"/api/v1/monitors/{created['id']}"
     updated = client.put(path, json={"url": "https://updated.example", "interval_value": 2, "interval_unit": "hours"}, headers=headers)
     assert updated.status_code == 200
-    assert updated.json() == {"id": created["id"], "url": "https://updated.example/", "interval_value": 2, "interval_unit": "hours"}
+    assert updated.json() == {**created, "url": "https://updated.example/", "interval_value": 2, "interval_unit": "hours"}
     assert client.get("/api/v1/monitors", headers=headers).json() == [updated.json()]
     assert client.delete(path, headers=headers).status_code == 204
     assert client.get("/api/v1/monitors", headers=headers).json() == []

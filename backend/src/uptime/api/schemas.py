@@ -1,6 +1,7 @@
 """Pydantic schemas exposed by the authentication API."""
 
 import ipaddress
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator, model_validator
 
@@ -73,3 +74,6 @@ class MonitorResponse(BaseModel):
     url: str
     interval_value: int
     interval_unit: IntervalUnit
+    checked_at: datetime | None
+    http_status: int | None
+    check_error: str | None

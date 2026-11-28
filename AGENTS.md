@@ -12,7 +12,7 @@ Work from the relevant project directory when running project-specific commands.
 ## When starting a new task use GitHub Flow
 
 Details in file: docs/rules/github-flow.md
-  
+
 ## Pull Request Workflow
 
 Use rules in file: docs/rules/pr.md
@@ -22,4 +22,4 @@ Use rules in file: docs/rules/pr.md
 - Очевидное, не комментируй, лучше используй правильные наименования
 - публичные функции doc comment
 - Сложную арифметику, поясняй рядом
-- Меняешь код, актуализируй комментарий   
+- Меняешь код, актуализируй комментарий

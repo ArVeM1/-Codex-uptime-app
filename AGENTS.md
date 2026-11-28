@@ -17,6 +17,11 @@ Details in file: docs/rules/github-flow.md
 
 Use rules in file: docs/rules/pr.md
 
+## Browser verification
+
+- Use Playwright MCP for browser interaction and verification.
+- After implementing changes that affect the user interface or browser-facing functionality, use the `playwright-ui-verification` skill to verify layout and behavior before considering the task complete. If verification is blocked, report the blocker and what remains unverified.
+
 ## Комментарии в коде
 - Комментируй ПОЧЕМУ, а не что, как это видно из кода
 - Очевидное, не комментируй, лучше используй правильные наименования

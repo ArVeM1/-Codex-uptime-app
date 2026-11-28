@@ -22,3 +22,13 @@ export function getMonitors(signal?: AbortSignal) {
 export function createMonitor(input: Omit<Monitor, "id">) {
   return monitorRequest<Monitor>({ method: "POST", url: "/monitors", data: input });
 }
+
+/** Replace a monitor's URL and polling interval. */
+export function updateMonitor(id: string, input: Omit<Monitor, "id">) {
+  return monitorRequest<Monitor>({ method: "PUT", url: `/monitors/${encodeURIComponent(id)}`, data: input });
+}
+
+/** Delete a monitor owned by the current user. */
+export function deleteMonitor(id: string) {
+  return monitorRequest<void>({ method: "DELETE", url: `/monitors/${encodeURIComponent(id)}` });
+}

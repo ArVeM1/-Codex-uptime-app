@@ -1,10 +1,10 @@
 """Monitor configuration endpoints."""
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from uptime.api.dependencies import CurrentUserId, SessionDep
 from uptime.api.schemas import MonitorCreateRequest, MonitorResponse
-from uptime.application.monitors import MonitorService, UnknownUserError
+from uptime.application.monitors import MonitorNotFoundError, MonitorService, UnknownUserError
 from uptime.infrastructure.models import MonitorModel
 
 router = APIRouter(prefix="/api/v1/monitors", tags=["monitors"])
@@ -30,3 +30,22 @@ def create_monitor(payload: MonitorCreateRequest, user_id: CurrentUserId, sessio
         return MonitorService(session).create(user_id, str(payload.url), payload.interval_value, payload.interval_unit)
     except UnknownUserError as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unknown user") from exc
+
+
+@router.put("/{monitor_id}", response_model=MonitorResponse)
+def update_monitor(monitor_id: str, payload: MonitorCreateRequest, user_id: CurrentUserId, session: SessionDep) -> MonitorModel:
+    """Replace the configuration of an owned monitor."""
+    try:
+        return MonitorService(session).update(user_id, monitor_id, str(payload.url), payload.interval_value, payload.interval_unit)
+    except MonitorNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Monitor not found") from exc
+
+
+@router.delete("/{monitor_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_monitor(monitor_id: str, user_id: CurrentUserId, session: SessionDep) -> Response:
+    """Delete an owned monitor."""
+    try:
+        MonitorService(session).delete(user_id, monitor_id)
+    except MonitorNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Monitor not found") from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

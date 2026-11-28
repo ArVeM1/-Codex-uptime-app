@@ -1,0 +1,5 @@
+[mcp_servers.uptime-postgres]
+command = "docker"
+args = ["run", "-i", "--rm", "--network", "uptime-app_default", "-e", "DATABASE_URI", "crystaldba/postgres-mcp", "--access-mode=unrestricted"]
+
+env_vars = ["DATABASE_URI"]

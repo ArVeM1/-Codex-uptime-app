@@ -8,7 +8,9 @@ venv/
 # Environment and local data
 *.env
 !.env.example
+.envrc
 uploads/
+.playwright-mcp/
 
 # Node / Next.js
 frontend/node_modules/

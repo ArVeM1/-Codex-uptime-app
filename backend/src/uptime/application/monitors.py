@@ -1,10 +1,12 @@
 """Application services for monitor configurations."""
 
-from sqlalchemy import Select, select
+from datetime import UTC, datetime
+
+from sqlalchemy import Select, delete, select
 from sqlalchemy.orm import Session
 
 from uptime.domain.monitors.entities import IntervalUnit, Monitor
-from uptime.infrastructure.models import MonitorModel, User
+from uptime.infrastructure.models import CheckMinute, MonitorModel, User
 
 
 class UnknownUserError(ValueError):
@@ -49,7 +51,7 @@ class MonitorService:
         return model
 
     def _get_owned(self, user_id: str, monitor_id: str) -> MonitorModel:
-        model = self.session.scalar(select(MonitorModel).where(MonitorModel.id == monitor_id, MonitorModel.user_id == user_id))
+        model = self.session.scalar(select(MonitorModel).where(MonitorModel.id == monitor_id, MonitorModel.user_id == user_id).with_for_update())
         if model is None:
             raise MonitorNotFoundError
         return model
@@ -58,6 +60,13 @@ class MonitorService:
         """Replace an owned monitor's configuration."""
         model = self._get_owned(user_id, monitor_id)
         monitor = Monitor(url=url, interval_value=interval_value, interval_unit=interval_unit)
+        if model.url != monitor.url:
+            self.session.execute(delete(CheckMinute).where(CheckMinute.monitor_id == monitor_id))
+        model.next_check = datetime.now(UTC)
+        model.lease = None
+        model.checked_at = None
+        model.http_status = None
+        model.check_error = None
         model.url = monitor.url
         model.interval_value = monitor.interval_value
         model.interval_unit = monitor.interval_unit
@@ -67,5 +76,7 @@ class MonitorService:
 
     def delete(self, user_id: str, monitor_id: str) -> None:
         """Delete an owned monitor."""
-        self.session.delete(self._get_owned(user_id, monitor_id))
+        model = self._get_owned(user_id, monitor_id)
+        self.session.execute(delete(CheckMinute).where(CheckMinute.monitor_id == monitor_id))
+        self.session.delete(model)
         self.session.commit()

@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from uptime.infrastructure.database import Base
@@ -54,3 +54,19 @@ class MonitorModel(Base):
     interval_unit: Mapped[str] = mapped_column(String(10), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     user: Mapped[User] = relationship(back_populates="monitors")
+
+    next_check: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+    lease: Mapped[str | None] = mapped_column(String(36))
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    http_status: Mapped[int | None] = mapped_column(Integer)
+    check_error: Mapped[str | None] = mapped_column(String(32))
+
+
+class CheckMinute(Base):
+    """Counters for one monitor in a UTC minute, expressed as Unix seconds."""
+
+    __tablename__ = "check_minutes"
+    monitor_id: Mapped[str] = mapped_column(ForeignKey("monitors.id", ondelete="CASCADE"), primary_key=True)
+    minute: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
+    total: Mapped[int] = mapped_column(Integer)
+    successful: Mapped[int] = mapped_column(Integer)

@@ -18,6 +18,7 @@ class MonitorService:
         self.session = session
 
     def list_for_user(self, user_id: str, limit: int, offset: int) -> list[MonitorModel]:
+        """Return one user's monitors in stable creation order."""
         query: Select[tuple[MonitorModel]] = (
             select(MonitorModel)
             .where(MonitorModel.user_id == user_id)
@@ -28,6 +29,7 @@ class MonitorService:
         return list(self.session.scalars(query).all())
 
     def create(self, user_id: str, url: str, interval_value: int, interval_unit: IntervalUnit) -> MonitorModel:
+        """Validate ownership and persist a monitor configuration."""
         if self.session.get(User, user_id) is None:
             raise UnknownUserError
         monitor = Monitor(url=url, interval_value=interval_value, interval_unit=interval_unit)

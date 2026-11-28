@@ -18,6 +18,7 @@ class Monitor:
 
     @property
     def interval_seconds(self) -> int:
+        """Convert the configured interval to seconds for range checks."""
         return self.interval_value * _UNIT_TO_SECONDS[self.interval_unit]
 
     def __post_init__(self) -> None:

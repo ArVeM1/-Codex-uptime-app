@@ -12,6 +12,7 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+/** Set the bearer token attached to subsequent API requests. */
 export function setAccessToken(token: string | null) {
   accessToken = token;
 }
@@ -21,6 +22,7 @@ function getApiErrorMessage(error: unknown, fallback: string): string {
   return responseData && typeof responseData.detail === "string" ? responseData.detail : fallback;
 }
 
+/** Return response data or raise an error with the API detail or fallback. */
 export async function apiRequest<T>(config: AxiosRequestConfig, fallback: string): Promise<T> {
   try {
     const response = await apiClient.request<T>(config);

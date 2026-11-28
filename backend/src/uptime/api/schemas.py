@@ -43,6 +43,7 @@ class MonitorCreateRequest(BaseModel):
     @field_validator("url")
     @classmethod
     def validate_public_http_url(cls, value: HttpUrl) -> HttpUrl:
+        """Reject URLs that could target local or private network resources."""
         host = (value.host or "").lower().rstrip(".")
         if value.scheme not in {"http", "https"} or value.username is not None or value.password is not None:
             raise ValueError("URL must be a public HTTP(S) URL without credentials")
@@ -58,6 +59,7 @@ class MonitorCreateRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_total_interval(self) -> "MonitorCreateRequest":
+        """Apply the same one-year cap regardless of the submitted time unit."""
         multiplier = {"seconds": 1, "minutes": 60, "hours": 3600}[self.interval_unit]
         if self.interval_value * multiplier > MAX_INTERVAL_SECONDS:
             raise ValueError("Interval must not exceed one year")

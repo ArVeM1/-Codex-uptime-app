@@ -14,6 +14,7 @@ const units: { value: IntervalUnit; label: string }[] = [
 function initials(name: string): string { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase(); }
 function intervalLabel(monitor: Monitor): string { return `каждые ${monitor.interval_value} ${units.find((unit) => unit.value === monitor.interval_unit)?.label ?? monitor.interval_unit}`; }
 
+/** Render the authenticated user's monitor dashboard. */
 export function Dashboard() {
   const { accessToken, signOut, user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);

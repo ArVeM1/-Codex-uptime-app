@@ -10,6 +10,7 @@ function errorMessage(error: unknown): string {
   return error instanceof AuthApiError ? error.message : "Не удалось связаться с сервером. Попробуйте ещё раз.";
 }
 
+/** Render the sign-in and account-creation interface. */
 export function AuthScreen() {
   const { isLoading, signIn, signOut, signUp, user } = useAuth();
   const [mode, setMode] = useState<Mode>("login");

@@ -18,12 +18,14 @@ def list_monitors(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> list[MonitorModel]:
+    """Return the authenticated user's paginated monitor list."""
     return MonitorService(session).list_for_user(user_id, limit, offset)
 
 
 @router.post("", response_model=MonitorResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/", response_model=MonitorResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def create_monitor(payload: MonitorCreateRequest, user_id: CurrentUserId, session: SessionDep) -> MonitorModel:
+    """Create a monitor owned by the authenticated user."""
     try:
         return MonitorService(session).create(user_id, str(payload.url), payload.interval_value, payload.interval_unit)
     except UnknownUserError as exc:

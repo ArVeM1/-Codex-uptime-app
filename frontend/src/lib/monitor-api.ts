@@ -13,10 +13,12 @@ async function monitorRequest<T>(config: AxiosRequestConfig): Promise<T> {
   }
 }
 
+/** Load the current user's monitors, allowing callers to cancel the request. */
 export function getMonitors(signal?: AbortSignal) {
   return monitorRequest<Monitor[]>({ method: "GET", url: "/monitors", signal });
 }
 
+/** Create a monitor from its URL and polling interval. */
 export function createMonitor(input: Omit<Monitor, "id">) {
   return monitorRequest<Monitor>({ method: "POST", url: "/monitors", data: input });
 }

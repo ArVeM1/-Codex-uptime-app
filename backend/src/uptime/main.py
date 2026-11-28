@@ -12,6 +12,7 @@ from uptime.infrastructure.database import create_session_factory
 
 
 def create_app(settings: Settings | None = None, session_factory: sessionmaker[Session] | None = None) -> FastAPI:
+    """Build the API with optional dependencies for isolated deployments and tests."""
     app = FastAPI(title="Uptime API")
     app.state.settings = settings or Settings.from_environment()
     app.state.session_factory = session_factory or create_session_factory(app.state.settings.database_url)

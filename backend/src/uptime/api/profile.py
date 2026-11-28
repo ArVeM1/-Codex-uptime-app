@@ -19,6 +19,7 @@ MAX_AVATAR_SIZE = 5 * 1024 * 1024
 
 
 def get_user(user_id: str, session: SessionDep) -> User:
+    """Load a user or raise the API's consistent not-found response."""
     user = session.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -28,12 +29,14 @@ def get_user(user_id: str, session: SessionDep) -> User:
 @router.get("", response_model=UserResponse)
 @router.get("/", response_model=UserResponse, include_in_schema=False)
 def get_profile(user_id: CurrentUserId, session: SessionDep) -> UserResponse:
+    """Return the authenticated user's profile."""
     return user_response(get_user(user_id, session))
 
 
 @router.patch("", response_model=UserResponse)
 @router.patch("/", response_model=UserResponse, include_in_schema=False)
 def update_profile(payload: ProfileUpdateRequest, user_id: CurrentUserId, session: SessionDep) -> UserResponse:
+    """Save a trimmed display name and return the updated profile."""
     name = payload.name.strip()
     if not name:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Name must not be empty")
@@ -52,6 +55,7 @@ def upload_avatar(
     session: SessionDep,
     file: UploadFile = File(...),
 ) -> UserResponse:
+    """Store a size-limited avatar via a temporary file before publishing it."""
     extension = ALLOWED_AVATAR_TYPES.get(file.content_type or "")
     if extension is None:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Avatar must be a JPEG, PNG, or WebP image")
@@ -86,6 +90,7 @@ def upload_avatar(
 
 @router.get("/avatar/{user_id}", include_in_schema=False)
 def get_avatar(user_id: str, request: Request, session: SessionDep) -> FileResponse:
+    """Serve the stored avatar for a user."""
     user = get_user(user_id, session)
     if not user.avatar_filename:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Avatar not found")

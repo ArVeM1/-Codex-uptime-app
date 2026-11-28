@@ -8,6 +8,11 @@
             "type": "command",
             "command": "\"C:/Program Files/Git/bin/bash.exe\" .codex/hooks/pyfmt.sh",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node .codex/hooks/eslint.cjs",
+            "timeout": 30
           }
         ]
       }

@@ -52,3 +52,31 @@ def test_monitors_are_isolated_between_users(client) -> None:
 
     assert client.get("/api/v1/monitors", headers=second_headers).json() == []
     assert client.post("/api/v1/monitors/", json={"url": "https://second.example", "interval_value": 1, "interval_unit": "minutes"}, headers=second_headers).status_code == 201
+
+
+def test_monitor_update_and_delete(client) -> None:
+    headers = auth_headers(client)
+    created = client.post("/api/v1/monitors", json={"url": "https://example.com", "interval_value": 1, "interval_unit": "minutes"}, headers=headers).json()
+    path = f"/api/v1/monitors/{created['id']}"
+    updated = client.put(path, json={"url": "https://updated.example", "interval_value": 2, "interval_unit": "hours"}, headers=headers)
+    assert updated.status_code == 200
+    assert updated.json() == {"id": created["id"], "url": "https://updated.example/", "interval_value": 2, "interval_unit": "hours"}
+    assert client.get("/api/v1/monitors", headers=headers).json() == [updated.json()]
+    assert client.delete(path, headers=headers).status_code == 204
+    assert client.get("/api/v1/monitors", headers=headers).json() == []
+    assert client.delete(path, headers=headers).status_code == 404
+
+
+def test_monitor_mutations_enforce_ownership_and_validation(client) -> None:
+    owner = auth_headers(client, "owner@example.com")
+    other = auth_headers(client, "other@example.com")
+    created = client.post("/api/v1/monitors", json={"url": "https://example.com", "interval_value": 1, "interval_unit": "minutes"}, headers=owner).json()
+    path = f"/api/v1/monitors/{created['id']}"
+    valid = {"url": "https://changed.example", "interval_value": 2, "interval_unit": "hours"}
+    assert client.put(path, json=valid).status_code == 401
+    assert client.delete(path).status_code == 401
+    assert client.put(path, json=valid, headers=other).status_code == 404
+    assert client.delete(path, headers=other).status_code == 404
+    assert client.put(path, json={**valid, "url": "http://localhost"}, headers=owner).status_code == 422
+    assert client.put(path, json={**valid, "interval_value": 8761}, headers=owner).status_code == 422
+    assert client.get("/api/v1/monitors", headers=owner).json() == [created]

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "./auth-provider";
 
+/** Render profile editing and avatar upload controls. */
 export function ProfilePage() {
   const router = useRouter();
   const { accessToken, isLoading: isAuthLoading, updateUser, user } = useAuth();

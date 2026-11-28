@@ -16,6 +16,7 @@ class Settings:
 
     @classmethod
     def from_environment(cls) -> "Settings":
+        """Build runtime settings from environment variables and safe defaults."""
         return cls(
             database_url=os.getenv("DATABASE_URL", "sqlite:///./uptime.db"),
             jwt_secret=os.getenv("JWT_SECRET", "development-secret-change-me"),

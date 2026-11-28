@@ -22,6 +22,7 @@ function applyResponse(response: AuthResponse, setAccessToken: (value: string) =
   setUser(response.user);
 }
 
+/** Restore and expose authentication state to the application tree. */
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   return <AuthContext.Provider value={{ accessToken, isLoading, user, signIn, signOut, signUp, updateUser }}>{children}</AuthContext.Provider>;
 }
 
+  /** Read authentication state from the nearest AuthProvider. */
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within an AuthProvider");

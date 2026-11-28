@@ -11,14 +11,17 @@ async function profileRequest<T>(config: AxiosRequestConfig, fallback: string): 
   }
 }
 
+/** Load the current user's profile from the API. */
 export function getProfile() {
   return profileRequest<AuthUser>({ method: "GET", url: "/profile/" }, "Не удалось обновить профиль.");
 }
 
+/** Save the current user's display name. */
 export function updateProfile(name: string) {
   return profileRequest<AuthUser>({ method: "PATCH", url: "/profile/", data: { name } }, "Не удалось обновить профиль.");
 }
 
+/** Upload an avatar and return the updated profile. */
 export function uploadAvatar(file: File) {
   const formData = new FormData();
   formData.append("file", file);

@@ -16,10 +16,12 @@ REFRESH_COOKIE_NAME = "refresh_token"
 
 
 def user_response(user: User) -> UserResponse:
+    """Build the public user representation, including a cache-busted avatar URL."""
     return UserResponse(id=user.id, email=user.email, name=user.name, avatar_url=f"/api/v1/profile/avatar/{user.id}?v={user.avatar_filename}" if user.avatar_filename else None)
 
 
 def set_refresh_cookie(response: Response, request: Request, token: str) -> None:
+    """Store the refresh token in a browser cookie with configured security flags."""
     settings = request.app.state.settings
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
@@ -33,6 +35,7 @@ def set_refresh_cookie(response: Response, request: Request, token: str) -> None
 
 
 def clear_refresh_cookie(response: Response, request: Request) -> None:
+    """Expire the refresh cookie using the same path and flags used when setting it."""
     settings = request.app.state.settings
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
@@ -44,6 +47,7 @@ def clear_refresh_cookie(response: Response, request: Request) -> None:
 
 
 def create_session_and_tokens(user: User, session: SessionDep, request: Request) -> tuple[str, str]:
+    """Persist refresh-token revocation state and return both client tokens."""
     tokens = TokenService(request.app.state.settings)
     refresh_token, token_id, expires_at = tokens.issue_refresh_token(user.id)
     session.add(RefreshSession(id=token_id, user_id=user.id, expires_at=expires_at))
@@ -53,6 +57,7 @@ def create_session_and_tokens(user: User, session: SessionDep, request: Request)
 
 @router.post("/register", response_model=AccessTokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegistrationRequest, response: Response, request: Request, session: SessionDep) -> AccessTokenResponse:
+    """Create an account and start its first authenticated session."""
     user = User(email=normalize_email(str(payload.email)), name=payload.name.strip(), password_hash=hash_password(payload.password))
     session.add(user)
     try:
@@ -67,6 +72,7 @@ def register(payload: RegistrationRequest, response: Response, request: Request,
 
 @router.post("/login", response_model=AccessTokenResponse)
 def login(payload: LoginRequest, response: Response, request: Request, session: SessionDep) -> AccessTokenResponse:
+    """Authenticate credentials and start a new refreshable session."""
     user = session.scalar(select(User).where(User.email == normalize_email(str(payload.email))))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
@@ -77,6 +83,7 @@ def login(payload: LoginRequest, response: Response, request: Request, session: 
 
 @router.post("/refresh", response_model=AccessTokenResponse)
 def refresh(response: Response, request: Request, session: SessionDep) -> AccessTokenResponse:
+    """Rotate the refresh token so each successful refresh revokes its predecessor."""
     refresh_token = request.cookies.get(REFRESH_COOKIE_NAME)
     if not refresh_token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing refresh token")
@@ -103,6 +110,7 @@ def refresh(response: Response, request: Request, session: SessionDep) -> Access
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(response: Response, request: Request, session: SessionDep) -> Response:
+    """Revoke the current refresh session when possible and clear its cookie."""
     refresh_token = request.cookies.get(REFRESH_COOKIE_NAME)
     if refresh_token:
         try:

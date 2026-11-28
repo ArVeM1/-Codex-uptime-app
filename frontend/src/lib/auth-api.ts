@@ -15,18 +15,22 @@ async function authRequest<T>(path: string, data?: unknown): Promise<T> {
   }
 }
 
+/** Register an account and return its initial access token and user. */
 export function register(input: RegistrationInput) {
   return authRequest<AuthResponse>("/register", input);
 }
 
+/** Authenticate an account and return a new access token. */
 export function login(input: LoginInput) {
   return authRequest<AuthResponse>("/login", input);
 }
 
+/** Exchange the refresh cookie for a rotated session and access token. */
 export function refresh() {
   return authRequest<AuthResponse>("/refresh");
 }
 
+/** End the server session and clear the in-memory access token. */
 export async function logout(): Promise<void> {
   try {
     await apiRequest<void>({ method: "POST", url: "/auth/logout" }, "Не удалось завершить сессию.");

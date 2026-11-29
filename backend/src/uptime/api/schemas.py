@@ -44,7 +44,10 @@ class MonitorCreateRequest(BaseModel):
     @field_validator("url")
     @classmethod
     def validate_public_http_url(cls, value: HttpUrl) -> HttpUrl:
-        """Reject URLs that could target local or private network resources."""
+        """Reject local hostnames and literal IP addresses that are not public.
+
+        DNS resolution must also be checked when making network requests.
+        """
         host = (value.host or "").lower().rstrip(".")
         if value.scheme not in {"http", "https"} or value.username is not None or value.password is not None:
             raise ValueError("URL must be a public HTTP(S) URL without credentials")
